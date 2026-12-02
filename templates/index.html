@@ -1,47 +1,236 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>R ChatBoot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>R ChatBoot — مدرب اللغة الإنجليزية الذكي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
+    <div class="app-shell">
+        <!-- Mobile Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
 
-    <header>
-        🤖 R ChatBoot 
-        <div class="subtitle">
-            Your Intelligent AI Assistant
-        </div>
-    </header>
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">R ChatBoot</span>
+                        <span class="brand-sub">English AI Tutor</span>
+                    </div>
+                </div>
+                <button type="button" class="icon-btn mobile-only" onclick="toggleSidebar(false)" aria-label="إغلاق القائمة">
+                    ✕
+                </button>
+            </div>
 
-    <div class="container">
+            <button type="button" class="new-chat-btn" onclick="newChat()">
+                <span class="btn-icon">＋</span>
+                <span>محادثة جديدة</span>
+            </button>
 
-        <div class="chat-area" id="chatArea">
-            <div class="message bot">مرحباً بك في R ChatBoot👋 أنا مساعدك الذكي، كيف يمكنني مساعدتك اليوم؟</div>
-        </div>
+            <div class="sidebar-section">
+                <label class="section-label" for="levelSelect">🎯 مستوى اللغة الإنجليزية</label>
+                <select id="levelSelect" class="level-select">
+                    <option value="auto" selected>تلقائي (يتكيف معك)</option>
+                    <option value="beginner">مبتدئ (A1 – A2)</option>
+                    <option value="intermediate">متوسط (B1 – B2)</option>
+                    <option value="advanced">متقدم (C1 – C2)</option>
+                </select>
+            </div>
 
-        <div class="input-area">
-            <textarea
-                id="question"
-                placeholder="  دردش معي..."
-            ></textarea>
-            <button type="button" id="sendBtn" onclick="sendMessage()">إرسال</button>
-        </div>
+            <div class="sidebar-section quick-tools">
+                <div class="section-label">📚 أوضاع التعلم السريعة</div>
+                <button type="button" class="tool-item" onclick="useQuickPrompt('ابدأ معي محادثة إنجليزية يومية في المقهى، وصحّح أخطائي في كل رد.')">
+                    <span class="tool-emoji">🗣️</span>
+                    <span>محادثة يومية تفاعلية</span>
+                </button>
+                <button type="button" class="tool-item" onclick="useQuickPrompt('أريد أن أكتب لك جملاً بالإنجليزية لتصحح القواعد والأسلوب وتشرح لي السبب.')">
+                    <span class="tool-emoji">✍️</span>
+                    <span>تصحيح القواعد والكتابة</span>
+                </button>
+                <button type="button" class="tool-item" onclick="useQuickPrompt('علّمني 5 مفردات وتعبيرات إنجليزية شائعة اليوم مع النطق وأمثلة مترجمة.')">
+                    <span class="tool-emoji">📖</span>
+                    <span>مفردات وتعبيرات يومية</span>
+                </button>
+                <button type="button" class="tool-item" onclick="useQuickPrompt('اختبر مستواي في اللغة الإنجليزية بسؤال واحد في كل مرة من 5 أسئلة.')">
+                    <span class="tool-emoji">📝</span>
+                    <span>اختبار مستوى سريع</span>
+                </button>
+                <button type="button" class="tool-item" onclick="triggerImageUpload()">
+                    <span class="tool-emoji">🖼️</span>
+                    <span>تحليل صورة أو تمرين</span>
+                </button>
+                <button type="button" class="tool-item" onclick="activateImageGenFromSidebar()">
+                    <span class="tool-emoji">🎨</span>
+                    <span>إنشاء صورة تعليمية</span>
+                </button>
+            </div>
 
-        <button type="button" class="new-chat" onclick="newChat()">
-            🔄 محادثة جديدة
-        </button>
+            <div class="sidebar-footer">
+                <div class="ephemeral-badge">
+                    <span>🔒</span>
+                    <span>جلسة مؤقتة · بدون حفظ دائم</span>
+                </div>
+                <div class="dev-credit">
+                    تطوير المهندس <strong>رهيب اليوسفي</strong>
+                </div>
+            </div>
+        </aside>
 
-        <div class="status" id="status">
-            Powered by Raheeb AI Engine
-        </div>
+        <!-- Main Workspace -->
+        <main class="main-area">
+            <header class="topbar">
+                <div class="topbar-right">
+                    <button type="button" class="icon-btn" id="menuBtn" onclick="toggleSidebar()" aria-label="القائمة">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="topbar-title">
+                        <span class="title-main">R ChatBoot</span>
+                        <span class="model-pill" id="statusPill">مدرب الإنجليزية</span>
+                    </div>
+                </div>
 
+                <div class="topbar-left">
+                    <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل المظهر">
+                        ☀️
+                    </button>
+                    <button type="button" class="icon-btn" onclick="newChat()" title="محادثة جديدة">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Chat Canvas -->
+            <section class="chat-scroll" id="chatScroll">
+                <!-- Welcome Screen -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-badge">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <h1>أهلاً بك في <span class="gradient-text">R ChatBoot</span></h1>
+                    <p class="welcome-desc">
+                        مدربك الذكي لتعلم اللغة الإنجليزية بالممارسة، تحليل الصور والتمارين، وإنشاء الصور التوضيحية.
+                    </p>
+
+                    <div class="suggestion-grid">
+                        <button type="button" class="suggestion-card" onclick="useQuickPrompt('Let\'s have a daily English conversation at an airport. Correct my grammar gently after each reply.')">
+                            <div class="card-icon">🗣️</div>
+                            <div class="card-title">محادثة إنجليزية واقعية</div>
+                            <div class="card-sub">تدرّب على التحدث في المطار مع تصحيح فوري</div>
+                        </button>
+
+                        <button type="button" class="suggestion-card" onclick="useQuickPrompt('اشرح لي الفرق بين Present Perfect و Past Simple بأسلوب مبسط مع أمثلة مترجمة وتمارين قصيرة.')">
+                            <div class="card-icon">📘</div>
+                            <div class="card-title">شرح القواعد والأزمنة</div>
+                            <div class="card-sub">الفرق بين Present Perfect و Past Simple</div>
+                        </button>
+
+                        <button type="button" class="suggestion-card" onclick="triggerImageUpload()">
+                            <div class="card-icon">🖼️</div>
+                            <div class="card-title">تحليل صورة أو تمرين</div>
+                            <div class="card-sub">ارفع صورة نص إنجليزي أو مشهد لاستخراج المفردات</div>
+                        </button>
+
+                        <button type="button" class="suggestion-card" onclick="useQuickImagePrompt('A colorful educational English flashcard illustration showing a cozy coffee shop scene with labeled items like cup, table, barista, and pastry')">
+                            <div class="card-icon">🎨</div>
+                            <div class="card-title">إنشاء صورة تعليمية</div>
+                            <div class="card-sub">توليد مشهد مصوّر لتعلم مفردات المقهى بالإنجليزية</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Thread -->
+                <div class="messages-container" id="chatArea"></div>
+            </section>
+
+            <!-- Composer Bar -->
+            <footer class="composer-wrapper">
+                <div class="composer-box" id="composerBox">
+                    <!-- Active Image-Gen Mode Banner -->
+                    <div class="mode-banner hidden" id="imageGenBanner">
+                        <span>🎨 <strong>وضع إنشاء الصور مفعّل</strong> — اكتب وصف الصورة التي تريد إنشاءها</span>
+                        <button type="button" class="banner-close" onclick="toggleImageGenMode(false)">إلغاء</button>
+                    </div>
+
+                    <!-- Attached Image Preview -->
+                    <div class="attachment-bar hidden" id="attachmentBar">
+                        <div class="attachment-chip">
+                            <img id="attachmentPreview" src="" alt="معاينة الصورة">
+                            <div class="attachment-meta">
+                                <span id="attachmentName">image.png</span>
+                                <small>جاهزة للتحليل</small>
+                            </div>
+                            <button type="button" class="remove-attach" onclick="clearAttachment()" title="إزالة الصورة">✕</button>
+                        </div>
+                    </div>
+
+                    <textarea
+                        id="question"
+                        rows="1"
+                        placeholder="اسأل عن اللغة الإنجليزية، اكتب جملة للتصحيح، أو ألصق صورة..."
+                    ></textarea>
+
+                    <div class="composer-actions">
+                        <div class="composer-tools">
+                            <input type="file" id="imageInput" accept="image/*" hidden>
+                            <button type="button" class="composer-tool-btn" id="attachBtn" onclick="triggerImageUpload()" title="إرفاق صورة لتحليلها">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                                <span>تحليل صورة</span>
+                            </button>
+
+                            <button type="button" class="composer-tool-btn" id="genModeBtn" onclick="toggleImageGenMode()" title="إنشاء صورة بالذكاء الاصطناعي">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
+                                </svg>
+                                <span>إنشاء صورة</span>
+                            </button>
+                        </div>
+
+                        <button type="button" class="send-btn" id="sendBtn" onclick="handleSendOrStop()" aria-label="إرسال">
+                            <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="19" x2="12" y2="5"></line>
+                                <polyline points="5 12 12 5 19 12"></polyline>
+                            </svg>
+                            <svg id="stopIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="composer-footnote">
+                    R ChatBoot · مدرب الإنجليزية الذكي — لا يتم حفظ المحادثات أو الصور بشكل دائم.
+                </div>
+            </footer>
+        </main>
     </div>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-
 </body>
+
 </html>
