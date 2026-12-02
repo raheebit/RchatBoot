@@ -268,11 +268,12 @@ def chat_stream():
                         errors.append(f"{model}: HTTP {result.status_code} - {err_msg}")
                         continue
 
+                    result.encoding = "utf-8"
                     got_any_text = False
-                    for raw_line in result.iter_lines(decode_unicode=True):
+                    for raw_line in result.iter_lines(decode_unicode=False):
                         if not raw_line:
                             continue
-                        line = raw_line.strip()
+                        line = raw_line.decode("utf-8", errors="replace").strip()
                         if not line.startswith("data:"):
                             continue
                         json_str = line[5:].strip()
@@ -306,7 +307,7 @@ def chat_stream():
 
     return Response(
         stream_with_context(generate()),
-        mimetype="text/event-stream",
+        content_type="text/event-stream; charset=utf-8",
         headers={
             "Cache-Control": "no-cache",
             "X-Accel-Buffering": "no",
